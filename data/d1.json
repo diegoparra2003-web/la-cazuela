@@ -209,7 +209,8 @@
 "nombre": "Almendra Nuthos 150 Grs",
 "precio": 8900,
 "disponible": true,
-"categoria": "despensa"
+"categoria": "despensa",
+"visto": "2026-12-30"
 },
 "/almendras-con-chocolate-chalet-100g-12004297/p": {
 "nombre": "Almendras con Chocolate Chalet 100 G",
@@ -3863,7 +3864,8 @@
 "nombre": "Pasta de Tomate Zev 200 Grs",
 "precio": 2800,
 "disponible": true,
-"categoria": "despensa"
+"categoria": "despensa",
+"visto": "2026-12-30"
 },
 "/pasta-lasagna-deliziare-450g-12000645/p": {
 "nombre": "Pasta para Lasagna Deliziare X 450 Gr",
