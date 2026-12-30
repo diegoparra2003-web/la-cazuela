@@ -92,3 +92,18 @@ t('armar la semana usa los productos elegidos', () => {
     a.ok(usar.filter(k => nec[k]).length >= 5, usar.filter(k => !nec[k]).join());
   }
 });
+t('la semana sale de lo que hay y compra lo mínimo', () => {
+  const medir = usar => {
+    const p = P(), tengo = { ...larga, ...Object.fromEntries(usar.map(k => [k, 1])) }, r = [];
+    for (let i = 0; i < 6; i++) {
+      const plan = M.generar(p, { d1 }, { tengo, usar });
+      revisar(plan, p);
+      for (const { r } of M.casillas(plan)) a.ok(Object.keys(r.ing).some(k => usar.includes(M.clave(k))), `${r.id} no usa nada`);
+      r.push(M.compras(plan, p, { d1 }, tengo).items.filter(i => !i.tengo).length);
+    }
+    return Math.max(...r);
+  };
+  const nevera = 'huevo arepa tomate pimenton pechuga arroz ajo papa zanahoria lenteja molida pasta queso leche avena banano platano limon'.split(' ');
+  a.ok(medir(nevera) <= 3, 'nevera surtida: casi nada por comprar');
+  a.ok(medir(['huevo', 'arroz', 'tomate', 'ajo', 'pechuga', 'papa']) <= 9, 'nevera pequeña');
+});

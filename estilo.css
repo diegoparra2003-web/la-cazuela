@@ -68,3 +68,5 @@ a{color:var(--acento)}
 .pega{position:sticky;top:8px;z-index:1}
 .estado{white-space:nowrap;border-radius:12px;padding:4px 11px;font-size:14px;font-weight:650;background:var(--linea)}.estado.si{background:var(--verde);color:light-dark(#fff,#17240f)}
 .falta{color:var(--acento)}
+.pie{position:sticky;bottom:0;background:var(--papel);border-top:1px solid var(--linea);padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px;margin-bottom:calc(-84px - env(safe-area-inset-bottom))}
+.btn:disabled{opacity:.45;cursor:default}

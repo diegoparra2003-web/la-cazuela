@@ -109,9 +109,13 @@ const Motor = (() => {
   }
 
   function puntos(plan, p, datos, tengo, previas, usar) {
-    const gasto = compras(plan, p, datos, tengo).total, limite = tope(plan, p);
+    const lista = compras(plan, p, datos, tengo), gasto = lista.total, limite = tope(plan, p);
     let s = gasto / 7000 + Math.max(0, gasto - limite) / 250;
-    if (usar.length) { const nec = necesidades(plan, p); for (const k of usar) if (!nec[k]) s += 12; }
+    if (usar.length) { // manda lo que hay en casa: cada producto por comprar pesa mucho, y dejar algo sin usar también
+      const pide = new Set();
+      for (const i of lista.items) { pide.add(i.k); if (!i.tengo) s += ING[i.k].s === 'Despensa' ? 3 : 24; }
+      for (const k of usar) if (!pide.has(k)) s += 12;
+    }
     const serie = [], usos = {}, prot = {};
     for (let d = 0; d < 7; d++) {
       if (plan.alm[d] && !laboral(d)) serie.push(plan.alm[d]);
@@ -139,7 +143,11 @@ const Motor = (() => {
       lugares.push(['des', d], ['cen', d]);
       if (!laboral(d)) lugares.push(['alm', d]);
     }
-    const listas = lugares.map(([c, d]) => RECS.filter(r => cabe(r, c, d, p)).map(r => r.id));
+    const usaAlgo = r => Object.keys(r.ing).some(k => usar.includes(clave(k)));
+    const listas = lugares.map(([c, d]) => {
+      const caben = RECS.filter(r => cabe(r, c, d, p)), mias = caben.filter(usaAlgo);
+      return (mias.length ? mias : caben).map(r => r.id); // toda comida usa algo de lo que hay, si existe una que sirva
+    });
     if (listas.some(l => !l.length)) return null;
     const uno = l => l[Math.floor(azar() * l.length)];
     let mejor = null, notaMejor = Infinity;
