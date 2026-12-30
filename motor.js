@@ -96,9 +96,22 @@ const Motor = (() => {
     return [cena && { id: cena, veces: 1, para: 'cena' }, man && { id: man, veces: 1, para: 'llevar' }].filter(Boolean);
   }
 
-  function puntos(plan, p, datos, tengo, previas) {
+  // Recetas que se pueden hacer con los productos elegidos: primero las que no necesitan comprar nada.
+  // Lo de la despensa (sal, aceite, especias) se avisa aparte y no cuenta como faltante.
+  function conLoQueHay(tengo, p, tipo) {
+    return RECS.filter(r => permitida(r, p) && (!tipo || r.tipo === tipo)).map(r => {
+      const ks = [...new Set(Object.keys(r.ing).map(clave))], no = ks.filter(k => !tengo[k]);
+      const falta = no.filter(k => ING[k].s !== 'Despensa');
+      const usa = ks.filter(k => tengo[k] && ING[k].s !== 'Despensa');
+      return { r, usa, falta, basicos: no.filter(k => ING[k].s === 'Despensa') };
+    }).filter(x => x.usa.length)
+      .sort((a, b) => a.falta.length - b.falta.length || b.usa.length - a.usa.length || a.basicos.length - b.basicos.length);
+  }
+
+  function puntos(plan, p, datos, tengo, previas, usar) {
     const gasto = compras(plan, p, datos, tengo).total, limite = tope(plan, p);
     let s = gasto / 7000 + Math.max(0, gasto - limite) / 250;
+    if (usar.length) { const nec = necesidades(plan, p); for (const k of usar) if (!nec[k]) s += 12; }
     const serie = [], usos = {}, prot = {};
     for (let d = 0; d < 7; d++) {
       if (plan.alm[d] && !laboral(d)) serie.push(plan.alm[d]);
@@ -120,7 +133,7 @@ const Motor = (() => {
   }
 
   // Arma una semana probando cambios al azar y quedándose con los que mejoran variedad y costo.
-  function generar(p, datos, { desde = 0, base = null, tengo = {}, previas = [], azar = Math.random, vueltas = 1500 } = {}) {
+  function generar(p, datos, { desde = 0, base = null, tengo = {}, usar = [], previas = [], azar = Math.random, vueltas = 1500 } = {}) {
     const prev = new Set(previas), lugares = [];
     for (let d = desde; d < 7; d++) {
       lugares.push(['des', d], ['cen', d]);
@@ -142,11 +155,11 @@ const Motor = (() => {
         if (c === 'cen' && d < 5) plan.alm[d + 1] = id;
       };
       listas.forEach((l, i) => poner(i, uno(l)));
-      let nota = puntos(plan, p, datos, tengo, prev);
+      let nota = puntos(plan, p, datos, tengo, prev, usar);
       for (let v = 0; v < vueltas; v++) {
         const i = Math.floor(azar() * lugares.length), [c, d] = lugares[i], antes = plan[c][d];
         poner(i, uno(listas[i]));
-        const n = puntos(plan, p, datos, tengo, prev), calor = 6 * (1 - v / vueltas) ** 2;
+        const n = puntos(plan, p, datos, tengo, prev, usar), calor = 6 * (1 - v / vueltas) ** 2;
         if (n <= nota || azar() < Math.exp((nota - n) / (calor + 0.01))) nota = n; else poner(i, antes);
         if (nota < notaMejor) { notaMejor = nota; mejor = JSON.parse(JSON.stringify(plan)); }
       }
@@ -172,6 +185,6 @@ const Motor = (() => {
       .sort((a, b) => a.usada - b.usada || a.dif - b.dif);
   }
 
-  return { ING, RECS, POR_ID, PREFS, laboral, clave, minutos, permitida, cabe, opciones, elegir, necesidades, compras, tope, cocinar, generar, cambiar, alternativas, casillas };
+  return { ING, RECS, POR_ID, PREFS, laboral, clave, minutos, permitida, cabe, opciones, elegir, necesidades, compras, tope, cocinar, conLoQueHay, generar, cambiar, alternativas, casillas };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

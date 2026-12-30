@@ -16,25 +16,39 @@ const corta = f => `${f.getDate()} ${MESES[f.getMonth()]}`;
 const hoy = () => { const f = new Date(); return { dia: f.getDay(), semana: iso(new Date(f.getFullYear(), f.getMonth(), f.getDate() - f.getDay())) }; };
 const proxima = () => iso(fecha(hoy().semana, 7));
 
-let E, datos, vista = 'hoy', cual = 'esta', hoja = null;
+let E, datos, vista = 'hoy', cual = 'esta', hoja = null, panel = 'productos', tipo = '';
 const leer = () => { try { return JSON.parse(localStorage.getItem(LLAVE)) || {}; } catch { return {}; } };
 const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(E)); } catch { avisar('No se pudo guardar en este celular'); } };
 const llaveSemana = () => cual === 'esta' ? hoy().semana : proxima();
 const semana = (k = llaveSemana()) => E.semanas[k];
-const tengo = s => ({ ...E.despensa, ...s.tengo });
+// La despensa guarda la fecha en que marcaste cada cosa. Lo fresco vale 7 días y solo para esta semana.
+const fresco = k => !ING[k].larga;
+function enCasa(soloLargo) {
+  const l = {}, limite = iso(new Date(Date.now() - 7 * 864e5));
+  for (const k in E.despensa) if (ING[k] && (!fresco(k) || (!soloLargo && E.despensa[k] >= limite))) l[k] = 1;
+  return l;
+}
+const tengo = s => ({ ...enCasa(s !== semana(hoy().semana)), ...s.tengo });
+// Lo que hay para cocinar hoy: lo marcado más lo ya comprado esta semana.
+function hay() {
+  const s = semana(hoy().semana), l = { ...tengo(s), ...s.comprado };
+  for (const k in s.gastado) delete l[k];
+  return l;
+}
 const lista = s => M.compras(s.plan, E.prefs, datos, tengo(s));
 
-function planear(k) {
+function planear(k, usar = []) {
   const previas = [];
   for (const x in E.semanas) {
     const s = E.semanas[x];
-    if (x !== k) for (const i in s.comprado) if (ING[i]?.larga) E.despensa[i] = 1; // lo de larga duración queda en la despensa
+    if (x !== k) for (const i in s.comprado) if (ING[i]?.larga) E.despensa[i] = iso(new Date()); // lo de larga duración queda en la despensa
     if (Math.abs(fecha(x) - fecha(k)) < 8 * 864e5) previas.push(...s.plan.des, ...s.plan.alm, ...s.plan.cen);
   }
   const h = hoy(), viejo = E.semanas[k];
-  const plan = M.generar(E.prefs, datos, { desde: k === h.semana ? h.dia : 0, previas: previas.filter(Boolean), tengo: viejo ? tengo(viejo) : E.despensa, base: viejo?.plan });
+  const plan = M.generar(E.prefs, datos, { desde: k === h.semana ? h.dia : 0, previas: previas.filter(Boolean), tengo: { ...(viejo ? tengo(viejo) : enCasa(k !== h.semana)), ...Object.fromEntries(usar.map(x => [x, 1])) }, usar, base: viejo?.plan });
   if (!plan) { avisar('No quedan recetas con esos ajustes. Quita alguna restricción.'); return false; }
-  E.semanas[k] = { plan, tengo: viejo?.tengo || {}, comprado: viejo?.comprado || {} };
+  E.semanas[k] = { plan, tengo: viejo?.tengo || {}, comprado: viejo?.comprado || {}, gastado: viejo?.gastado || {} };
+  if (k !== h.semana) for (const x of usar) E.semanas[k].tengo[x] = 1;
   for (const x of Object.keys(E.semanas).sort().slice(0, -4)) delete E.semanas[x];
   guardar();
   return true;
@@ -94,7 +108,7 @@ const VISTAS = {
     const cocina = M.cocinar(s.plan, d), a = cocina[0], otra = cocina[1], r = M.POR_ID[a.id];
     return `<section class="hero">${DIBUJO}<p>${DIAS[d]} ${corta(new Date())} · Esta noche cocinas</p><h1>${r.nombre}</h1>
       <div class="reparto">${a.para === 'llevar' ? '' : `<span><b>${n}</b>para cenar</span>`}${a.para === 'cena' ? '' : `<span><b>${n}</b>para llevar mañana</span>`}<span><b>${M.minutos(r, E.prefs)}</b>minutos</span></div>
-      <div class="fila"><button class="btn claro" data-a="receta" data-k="${k}" data-d="${d}" data-c="cen">Ver receta</button></div></section>
+      <div class="fila"><button class="btn claro" data-a="receta" data-k="${k}" data-d="${d}" data-c="cen">Ver receta</button><button class="btn hueco" data-a="ir" data-v="tengo">Cocinar con lo que tengo</button></div></section>
       <div class="cuerpo">${otra ? `<p class="nota">También cocinas <b>${M.POR_ID[otra.id].nombre}</b>: ${porcionesTxt(n)} para llevar mañana.</p>` : ''}${remojo(d, s)}
       <section><h2>Hoy en la mesa</h2><div class="lista">${['des', 'alm', 'cen'].filter(c => s.plan[c][d]).map(c => fila(k, d, c, s.plan[c][d], subtitulo(s, d, c))).join('')}</div></section>
       ${d === 6 && !semana(proxima()) ? `<button class="btn" data-a="planear-proxima">Planear la próxima semana</button>` : ''}</div>`;
@@ -107,6 +121,19 @@ const VISTAS = {
         const c = ['des', 'alm', 'cen'].filter(c => s.plan[c][d]), pas = cual === 'esta' && d < h.dia;
         return c.length ? `<section class="dia ${cual === 'esta' && d === h.dia ? 'hoy' : ''} ${pas ? 'pasado' : ''}"><h2>${n} <span class="suave chico">${corta(fecha(k, d))}</span></h2>${c.map(c => fila(k, d, c, s.plan[c][d], subtitulo(s, d, c))).join('')}</section>` : '';
       }).join('')}` : sinPlan()}</div>`;
+  },
+  tengo() {
+    const h = hay(), n = Object.keys(h).filter(fresco).length, l = M.conLoQueHay(h, E.prefs, tipo).filter(x => x.falta.length <= 3), listas = l.filter(x => !x.falta.length).length;
+    const seg = `<div class="seg pega">${[['productos', `Mis productos (${n})`], ['recetas', `Recetas (${l.length})`]].map(([v, t]) => `<button data-a="panel" data-v="${v}" aria-pressed="${panel === v}">${t}</button>`).join('')}</div>`;
+    const productos = () => `${SECCIONES.map(g => `<section class="campo"><h2>${g}</h2><div class="chips">${Object.keys(ING).filter(k => ING[k].s === g).map(k => `<button data-a="hay" data-k="${k}" aria-pressed="${!!h[k]}">${ING[k].n}</button>`).join('')}</div></section>`).join('')}
+      <p class="suave chico">Lo fresco se desmarca solo a los 7 días. Lo que marques como comprado en Compras aparece aquí.</p>
+      ${n ? '<div class="fila"><button class="btn linea" data-a="vaciar">Desmarcar lo fresco</button></div>' : ''}`;
+    const recetas = () => `<div class="chips">${[['', 'Todas'], ['d', 'Desayunos'], ['p', 'Almuerzos y cenas']].map(([v, t]) => `<button data-a="tipo" data-v="${v}" aria-pressed="${tipo === v}">${t}</button>`).join('')}</div>
+      ${l.length ? `<p>${listas ? `<b>${listas === 1 ? '1 receta lista' : `${listas} recetas listas`}</b> sin comprar nada fresco.` : 'Ninguna sale completa todavía. Estas son las más cercanas.'}</p>
+      <button class="btn" data-a="armar">Armar la semana con lo que tengo</button>
+      <div class="lista">${l.map(x => `<button class="item" data-a="ficha" data-v="${x.r.id}"><div><h3>${x.r.nombre}</h3><span class="suave chico">${M.minutos(x.r, E.prefs)} min · usa ${x.usa.map(k => ING[k].n.toLowerCase()).join(', ')}</span></div>
+        <span class="estado ${x.falta.length ? '' : 'si'}">${x.falta.length ? `Falta${x.falta.length > 1 ? 'n' : ''} ${x.falta.length}` : 'Lista'}</span></button>`).join('')}</div>` : `<p>${n ? 'A todas les faltan más de 3 productos. Marca algunos más en «Mis productos».' : 'Marca primero algunos productos en «Mis productos».'}</p>`}`;
+    return `<header class="cab"><h1>¿Qué tienes en casa?</h1><p class="suave">Marca tus productos y mira qué puedes cocinar.</p></header><div class="cuerpo">${seg}${panel === 'productos' ? productos() : recetas()}</div>`;
   },
   compras() {
     const s = semana();
@@ -122,7 +149,7 @@ const VISTAS = {
       <p class="suave chico">Toca un producto para corregir su precio o decir que ya lo tienes.</p>
       ${['D1', 'Éxito', 'Sin precio'].filter(t => grupos[t]).map(t => `<section><h2>${t} <span class="suave chico">${plata(Object.values(grupos[t]).flat().reduce((a, i) => a + (i.compra?.total || 0), 0))}</span></h2>
         ${SECCIONES.filter(g => grupos[t][g]).map(g => `<p class="momento" style="margin-top:14px">${g}</p><div class="lista">${grupos[t][g].map(item).join('')}</div>`).join('')}</section>`).join('')}
-      ${ya.length ? `<section><h2>Ya lo tengo</h2><div class="lista">${ya.map(i => `<div class="item"><div><h3>${ING[i.k].n}</h3></div><button class="btn linea" data-a="falta" data-k="${i.k}">Comprar</button></div>`).join('')}</div></section>` : ''}
+      ${ya.length ? `<section><h2>Ya lo tengo</h2><div class="lista">${ya.map(i => `<div class="item"><div><h3>${ING[i.k].n}</h3>${i.k === 'sal' ? '' : `<span class="suave chico">Necesitas ${cantidad(i.k, i.necesita)}</span>`}</div><button class="btn linea" data-a="falta" data-k="${i.k}">Comprar</button></div>`).join('')}</div></section>` : ''}
       <div class="fila"><button class="btn linea" data-a="copiar">Copiar la lista</button></div>
       <p class="suave chico">Precios de D1 leídos el ${corta(fecha(datos.d1.fecha))}; los de Éxito salen de tus pedidos del ${corta(fecha(FECHA_EXITO))}, salvo los marcados como estimados. En tienda pueden variar.</p></div>`;
   },
@@ -164,14 +191,15 @@ function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('
 function abrir(html) { const h = $('#hoja'); h.innerHTML = `<div class="hoja"><div class="cierra"><button data-a="cerrar">Cerrar</button></div>${html}</div>`; if (!h.open) h.showModal(); h.scrollTop = 0; }
 
 // ---------- Hojas ----------
+const cuerpoReceta = (r, total, falta = []) => `<section class="campo"><h2>Ingredientes</h2><ul class="ing">${Object.keys(r.ing).sort((a, b) => (ING[a].s === 'Despensa') - (ING[b].s === 'Despensa')).map(i => `<li><span>${ING[i].n}${falta.includes(i) ? ' <span class="momento falta">falta</span>' : ''}</span><b>${cantidad(i, r.ing[i] * total)}</b></li>`).join('')}</ul></section>
+    <section class="campo"><h2>Preparación</h2><ol class="pasos">${r.pasos.map(p => `<li><span>${p}</span></li>`).join('')}</ol></section>`;
 function verReceta(k, d, c) {
   const s = semana(k), id = s.plan[c][d], r = M.POR_ID[id], n = E.prefs.personas;
   const junto = (c === 'cen' && d < 5 && s.plan.alm[d + 1] === id) || (c === 'alm' && M.laboral(d) && s.plan.cen[d - 1] === id);
   const total = junto ? n * 2 : n, legumbre = r.ing.frijol || r.ing.garbanzo;
   abrir(`<div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(total)}${legumbre ? ' · remojo desde la noche anterior' : ''}</p></div>
     ${junto ? `<p class="nota"><b>Sirve ${n} para la cena y guarda ${n} para llevar.</b> Refrigera antes de 2 horas y al día siguiente calienta hasta que humee.</p>` : ''}
-    <section class="campo"><h2>Ingredientes</h2><ul class="ing">${Object.keys(r.ing).sort((a, b) => (ING[a].s === 'Despensa') - (ING[b].s === 'Despensa')).map(i => `<li><span>${ING[i].n}</span><b>${cantidad(i, r.ing[i] * total)}</b></li>`).join('')}</ul></section>
-    <section class="campo"><h2>Preparación</h2><ol class="pasos">${r.pasos.map(p => `<li><span>${p}</span></li>`).join('')}</ol></section>
+    ${cuerpoReceta(r, total)}
     <button class="btn linea" data-a="cambiar" data-k="${k}" data-d="${d}" data-c="${c}">Cambiar este plato</button>`);
 }
 function verCambio(k, d, c, junto) {
@@ -198,6 +226,25 @@ function verProducto(k) {
       <div class="fila"><button class="btn">Guardar precio</button>${E.propios[k] ? `<button type="button" class="btn linea" data-a="auto" data-k="${k}">Volver al automático</button>` : ''}</div></form>`);
 }
 
+function verFicha(id) {
+  const r = M.POR_ID[id], h = hay(), n = E.prefs.personas, no = Object.keys(r.ing).filter(k => !h[M.clave(k)]);
+  const hy = hoy(), sitios = [];
+  for (const k of [hy.semana, proxima()]) {
+    const s = semana(k);
+    for (let d = 0; s && d < 7; d++) for (const c of ['des', 'alm', 'cen']) {
+      if ((k === hy.semana && d < hy.dia) || !s.plan[c][d]) continue;
+      const junto = c === 'cen' && d < 5 && M.cabe(r, c, d, E.prefs);
+      if (c === 'alm' && M.laboral(d) && k === hy.semana && d === hy.dia) continue; // el almuerzo de hoy ya se cocinó
+      if (junto || M.cabe(r, c, d, E.prefs, true)) sitios.push([`${k}|${d}|${c}|${junto ? 1 : ''}`, `${DIAS[d]} ${corta(fecha(k, d))}: ${COMIDAS[c].toLowerCase()}${junto ? ' y almuerzo del día siguiente' : ''}`]);
+    }
+  }
+  hoja = { id };
+  abrir(`<div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(n)}</p></div>
+    ${no.length ? `<p class="nota">Te falta: <b>${no.map(k => ING[k].n.toLowerCase()).join(', ')}</b>.</p>` : '<p class="nota"><b>Tienes todo.</b> Revisa que las cantidades te alcancen.</p>'}
+    ${sitios.length ? `<div class="campo"><label for="sitio"><h2>Ponerla en el plan</h2></label><select id="sitio">${sitios.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><button class="btn" data-a="poner">Poner en el plan</button></div>` : ''}
+    ${cuerpoReceta(r, n, no)}`);
+}
+
 // ---------- Acciones ----------
 const cerrar = () => $('#hoja').close();
 const alternar = (l, v) => l.includes(v) ? l.filter(x => x !== v) : [...l, v];
@@ -219,8 +266,35 @@ const ACCIONES = {
     pintar(true); avisar('Listo, semana nueva.');
   },
   producto: b => verProducto(b.dataset.k),
-  comprado: b => { const s = semana(); if (b.checked) s.comprado[b.dataset.k] = 1; else delete s.comprado[b.dataset.k]; guardar(); b.closest('.item').classList.toggle('hecho', b.checked); },
-  tengo: b => { const k = b.dataset.k; (ING[k].larga ? E.despensa : semana().tengo)[k] = 1; refrescar(); cerrar(); },
+  panel: b => { panel = b.dataset.v; pintar(true); },
+  tipo: b => { tipo = b.dataset.v; pintar(); },
+  hay: b => {
+    const k = b.dataset.k, s = semana(hoy().semana);
+    s.gastado = s.gastado || {};
+    if (hay()[k]) { delete E.despensa[k]; delete s.tengo[k]; if (s.comprado[k]) s.gastado[k] = 1; }
+    else { delete s.gastado[k]; if (!s.comprado[k]) E.despensa[k] = iso(new Date()); }
+    refrescar();
+  },
+  vaciar: () => {
+    const s = semana(hoy().semana);
+    s.gastado = s.gastado || {};
+    for (const k of Object.keys(hay()).filter(fresco)) { delete E.despensa[k]; delete s.tengo[k]; if (s.comprado[k]) s.gastado[k] = 1; }
+    refrescar();
+  },
+  ficha: b => verFicha(b.dataset.v),
+  poner: () => {
+    const [k, d, c, junto] = $('#sitio').value.split('|'), s = semana(k);
+    s.plan = M.cambiar(s.plan, c, +d, hoja.id, !!junto);
+    refrescar(); cerrar(); avisar('Está en el plan. Si falta algo, ya aparece en Compras.');
+  },
+  armar: () => abrir(`<div class="campo"><h2>Armar la semana con lo que tengo</h2><p>La app dará prioridad a tus productos y completará el resto con la lista de compras. Se reemplazan los platos de los días que elijas.</p></div>
+    <button class="btn" data-a="armar-ya" data-v="esta">Lo que queda de esta semana</button><button class="btn linea" data-a="armar-ya" data-v="proxima">La próxima semana</button>`),
+  'armar-ya': b => {
+    cual = b.dataset.v;
+    if (planear(llaveSemana(), Object.keys(hay()).filter(fresco))) { vista = 'semana'; datos.memo = null; cerrar(); pintar(true); avisar('Listo, semana armada con lo que tienes.'); }
+  },
+  comprado: b => { const s = semana(); if (b.checked) { s.comprado[b.dataset.k] = 1; if (s.gastado) delete s.gastado[b.dataset.k]; } else delete s.comprado[b.dataset.k]; guardar(); b.closest('.item').classList.toggle('hecho', b.checked); },
+  tengo: b => { const k = b.dataset.k; if (!fresco(k) || cual === 'esta') E.despensa[k] = iso(new Date()); else semana().tengo[k] = 1; refrescar(); cerrar(); },
   falta: b => { delete E.despensa[b.dataset.k]; delete semana().tengo[b.dataset.k]; refrescar(); },
   auto: b => { delete E.propios[b.dataset.k]; refrescar(); cerrar(); },
   personas: b => { E.prefs.personas = Math.min(8, Math.max(1, E.prefs.personas + +b.dataset.v)); refrescar(); },

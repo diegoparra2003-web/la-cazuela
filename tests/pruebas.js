@@ -73,3 +73,22 @@ t('la copia sin conexión incluye archivos que existen', () => {
   const sw = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').match(/ARCHIVOS = \[(.*?)\]/s)[1];
   for (const [, f] of sw.matchAll(/'([^']+)'/g)) a.ok(fs.existsSync(path.join(raiz, f)), f);
 });
+t('con lo que hay: ordena por faltantes y no inventa', () => {
+  const h = { huevo: 1, arepa: 1, tomate: 1, pimenton: 1 }, l = M.conLoQueHay(h, P());
+  a.ok(l.some(x => x.r.id === 'pericos-pimenton' && !x.falta.length));
+  l.forEach((x, i) => {
+    a.ok(x.usa.length);
+    if (i) a.ok(x.falta.length >= l[i - 1].falta.length);
+    for (const k of Object.keys(x.r.ing).map(M.clave)) a.ok(h[k] || x.falta.includes(k) || x.basicos.includes(k), `${x.r.id}: ${k}`);
+  });
+  a.equal(M.conLoQueHay({}, P()).length, 0);
+  a.ok(M.conLoQueHay(h, P({ alergias: ['huevo'] })).every(x => !x.r.ing.huevo));
+});
+t('armar la semana usa los productos elegidos', () => {
+  const usar = ['pechuga', 'lenteja', 'papa', 'atun', 'ahuyama', 'garbanzo'], tengo = Object.fromEntries(usar.map(k => [k, 1])), p = P();
+  for (let i = 0; i < 8; i++) {
+    const plan = M.generar(p, { d1 }, { tengo, usar }), nec = M.necesidades(plan, p);
+    revisar(plan, p);
+    a.ok(usar.filter(k => nec[k]).length >= 5, usar.filter(k => !nec[k]).join());
+  }
+});

@@ -64,3 +64,7 @@ dialog::backdrop{background:#1b0d08aa}
 .vapor{animation:v 3.5s ease-in-out infinite alternate}@keyframes v{to{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a{color:var(--acento)}
+.btn.hueco{border:1.5px solid #fff5e4;background:none;color:#fff5e4}
+.pega{position:sticky;top:8px;z-index:1}
+.estado{white-space:nowrap;border-radius:12px;padding:4px 11px;font-size:14px;font-weight:650;background:var(--linea)}.estado.si{background:var(--verde);color:light-dark(#fff,#17240f)}
+.falta{color:var(--acento)}
