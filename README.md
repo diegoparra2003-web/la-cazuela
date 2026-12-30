@@ -12,4 +12,7 @@ Verla en el computador: `python3 -m http.server` y abrir `http://localhost:8000`
 Pruebas: `node --test tests/pruebas.js`.
 
 Los ajustes y planes se guardan solo en el navegador; no hay datos personales en este repositorio.
+- `dibujos.js`: ilustraciones de ingredientes y platos.
+
+Parte de los íconos de ingredientes es de [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (Microsoft, licencia MIT, en `LICENSE-iconos.txt`); los demás dibujos y los platos son propios.
 La letra de los títulos es Baloo 2 (licencia SIL OFL, en `LICENSE-fuente.txt`).

@@ -34,7 +34,7 @@ jobs:
           git add data/d1.json
           git diff --cached --quiet || (git commit -m "Actualizar precios de D1" && git push)
       - name: Preparar el sitio
-        run: mkdir sitio && cp -r *.html *.css *.js *.woff2 *.webmanifest LICENSE-fuente.txt data icons sitio/
+        run: mkdir sitio && cp -r *.html *.css *.js *.woff2 *.webmanifest LICENSE-*.txt data icons sitio/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

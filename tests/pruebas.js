@@ -107,3 +107,12 @@ t('la semana sale de lo que hay y compra lo mínimo', () => {
   a.ok(medir(nevera) <= 3, 'nevera surtida: casi nada por comprar');
   a.ok(medir(['huevo', 'arroz', 'tomate', 'ajo', 'pechuga', 'papa']) <= 9, 'nevera pequeña');
 });
+t('cada receta y cada ingrediente tiene dibujo', () => {
+  const D = require('../dibujos.js');
+  for (const k in M.ING) a.ok(D.ING_SVG[k], k);
+  for (const r of M.RECS) {
+    a.ok(D.PLATOS[r.id], r.id);
+    for (const x of D.PLATOS[r.id].k) for (const n of x.split('+')) a.ok(D.COMIDA[n], `${r.id}: ${n}`);
+    a.ok(!/undefined|NaN/.test(D.plato(r.id)), r.id);
+  }
+});

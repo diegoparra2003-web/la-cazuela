@@ -106,8 +106,8 @@ function remojo(d, s) {
 }
 
 function fila(k, d, c, id, sub) {
-  const r = M.POR_ID[id], f = k === hoy().semana && d < hoy().dia ? [] : faltan(r, hayPara(k));
-  return `<div class="item"><button class="txt" data-a="receta" data-k="${k}" data-d="${d}" data-c="${c}"><span class="momento">${COMIDAS[c]}</span><h3>${r.nombre}</h3>${sub ? `<span class="suave chico">${sub}</span>` : ''}${f.length ? `<br><span class="chico falta">Falta: ${f.join(', ')}</span>` : ''}</button>
+  const r = M.POR_ID[id];
+  return `<div class="item"><button class="foto" data-a="receta" data-k="${k}" data-d="${d}" data-c="${c}" tabindex="-1" aria-hidden="true">${DIBUJOS.plato(id)}</button><button class="txt" data-a="receta" data-k="${k}" data-d="${d}" data-c="${c}"><span class="momento">${COMIDAS[c]}</span><h3>${r.nombre}</h3>${sub ? `<span class="suave chico">${sub}</span>` : ''}${yaPaso(k, d) || (c === 'alm' && M.laboral(d) && semana(k).plan.cen[d - 1] === id) ? '' : aviso(faltan(r, hayPara(k)))}</button>
     <button class="icono" data-a="cambiar" data-k="${k}" data-d="${d}" data-c="${c}" aria-label="Cambiar ${COMIDAS[c].toLowerCase()}: ${r.nombre}">${ICONO.cambiar}</button></div>`;
 }
 function subtitulo(s, d, c) {
@@ -117,22 +117,26 @@ function subtitulo(s, d, c) {
   return m;
 }
 
-const chips = (h, accion) => SECCIONES.map(g => `<section class="campo"><h2>${g}</h2><div class="chips">${Object.keys(ING).filter(k => ING[k].s === g).map(k => `<button data-a="${accion}" data-k="${k}" aria-pressed="${!!h[k]}">${ING[k].n}</button>`).join('')}</div></section>`).join('');
-const pie = () => { const n = frescos(elegidos).length; return `<p class="chico">${!n ? 'Marca al menos un producto para empezar.' : n < 6 ? 'Con pocos productos habrá que comprar más. Marca todo lo que tengas.' : `${n} productos elegidos.`}</p><button class="btn" data-a="armar-inicio" ${n ? '' : 'disabled'}>Armar mi semana</button>`; };
-// Lo que falta comprar para una comida.
-const faltan = (r, h) => [...new Set(Object.keys(r.ing).map(M.clave))].filter(k => !h[k] && ING[k].s !== 'Despensa').map(k => ING[k].n.toLowerCase());
+const chips = (h, accion) => SECCIONES.map(g => `<section class="campo"><h2>${g}</h2><div class="chips">${Object.keys(ING).filter(k => ING[k].s === g).map(k => `<button data-a="${accion}" data-k="${k}" aria-pressed="${!!h[k]}">${DIBUJOS.ingrediente(k)}${ING[k].n}</button>`).join('')}</div></section>`).join('');
+const pie = () => { const n = frescos(elegidos).length; return `<p class="chico">${!n ? 'Marca al menos un producto para empezar.' : n < 6 ? 'Con pocos productos habrá que comprar más. Marca todo lo que tengas.' : `${n} productos elegidos.${elegidos.sal && elegidos.aceite ? '' : ' Al final de la lista está la despensa: sal, aceite y especias.'}`}</p><button class="btn" data-a="armar-inicio" ${n ? '' : 'disabled'}>Armar mi semana</button>`; };
+// Lo que hay que comprar para una comida, y el aviso que se muestra en todas partes.
+const faltan = (r, h) => [...new Set(Object.keys(r.ing).map(M.clave))].filter(k => !h[k]);
+const nombres = (l, max = 99) => l.slice(0, max).map(k => ING[k].n.toLowerCase()).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
+const aviso = (f, max = 4) => f.length ? `<span class="comprar">Hay que comprar: ${nombres(f, max)}</span>` : '<span class="completo">Tienes todo</span>';
+const yaPaso = (k, d) => k === hoy().semana && d < hoy().dia;
 
 const VISTAS = {
   inicio() {
     const prox = destino !== hoy().semana, volver = E.elegido && semana(hoy().semana);
-    return `<header class="cab"><h1>¿Qué tienes en casa?</h1><p class="suave">${prox ? `Para la semana del ${corta(fecha(destino))} al ${corta(fecha(destino, 6))}, marca lo que vas a tener.` : 'Marca tus productos y con eso armo tu semana.'}</p>${volver ? '<div><button class="btn linea" data-a="ir" data-v="semana">Volver sin cambiar</button></div>' : ''}</header>
+    return `<header class="cab"><div class="olla">${DIBUJO}</div><h1>¿Qué tienes en casa?</h1><p class="suave">${prox ? `Para la semana del ${corta(fecha(destino))} al ${corta(fecha(destino, 6))}, marca lo que vas a tener.` : 'Marca tus productos y con eso armo tu semana.'}</p>${volver ? '<div><button class="btn linea" data-a="ir" data-v="semana">Volver sin cambiar</button></div>' : ''}</header>
       <div class="cuerpo">${chips(elegidos, 'elige')}</div><div class="pie" id="pie">${pie()}</div>`;
   },
   hoy() {
     const h = hoy(), s = semana(h.semana), d = h.dia, k = h.semana, n = E.prefs.personas;
-    const cocina = M.cocinar(s.plan, d), a = cocina[0], otra = cocina[1], r = M.POR_ID[a.id];
-    return `<section class="hero">${DIBUJO}<p>${DIAS[d]} ${corta(new Date())} · Esta noche cocinas</p><h1>${r.nombre}</h1>
+    const cocina = M.cocinar(s.plan, d), a = cocina[0], otra = cocina[1], r = M.POR_ID[a.id], falta = faltan(r, hay());
+    return `<section class="hero">${DIBUJOS.plato(a.id)}<p>${DIAS[d]} ${corta(new Date())} · Esta noche cocinas</p><h1>${r.nombre}</h1>
       <div class="reparto">${a.para === 'llevar' ? '' : `<span><b>${n}</b>para cenar</span>`}${a.para === 'cena' ? '' : `<span><b>${n}</b>para llevar mañana</span>`}<span><b>${M.minutos(r, E.prefs)}</b>minutos</span></div>
+      <p>${falta.length ? `<b>Hay que comprar:</b> ${nombres(falta, 6)}` : '<b>Tienes todo</b> para esta cena.'}</p>
       <div class="fila"><button class="btn claro" data-a="receta" data-k="${k}" data-d="${d}" data-c="cen">Ver receta</button><button class="btn hueco" data-a="ir" data-v="tengo">Cocinar con lo que tengo</button></div></section>
       <div class="cuerpo">${otra ? `<p class="nota">También cocinas <b>${M.POR_ID[otra.id].nombre}</b>: ${porcionesTxt(n)} para llevar mañana.</p>` : ''}${remojo(d, s)}
       <section><h2>Hoy en la mesa</h2><div class="lista">${['des', 'alm', 'cen'].filter(c => s.plan[c][d]).map(c => fila(k, d, c, s.plan[c][d], subtitulo(s, d, c))).join('')}</div></section>
@@ -148,16 +152,15 @@ const VISTAS = {
       }).join('')}` : sinPlan()}</div>`;
   },
   tengo() {
-    const h = hay(), n = Object.keys(h).filter(fresco).length, l = M.conLoQueHay(h, E.prefs, tipo).filter(x => x.falta.length <= 3), listas = l.filter(x => !x.falta.length).length;
+    const h = hay(), n = Object.keys(h).filter(fresco).length, l = M.conLoQueHay(h, E.prefs, tipo).filter(x => x.falta.length <= 3), listas = l.filter(x => !x.falta.length && !x.basicos.length).length;
     const seg = `<div class="seg pega">${[['productos', `Mis productos (${n})`], ['recetas', `Recetas (${l.length})`]].map(([v, t]) => `<button data-a="panel" data-v="${v}" aria-pressed="${panel === v}">${t}</button>`).join('')}</div>`;
     const productos = () => `${chips(h, 'hay')}
       <p class="suave chico">Lo fresco se desmarca solo a los 7 días. Lo que marques como comprado en Compras aparece aquí.</p>
       ${n ? '<div class="fila"><button class="btn linea" data-a="vaciar">Desmarcar lo fresco</button></div>' : ''}`;
     const recetas = () => `<div class="chips">${[['', 'Todas'], ['d', 'Desayunos'], ['p', 'Almuerzos y cenas']].map(([v, t]) => `<button data-a="tipo" data-v="${v}" aria-pressed="${tipo === v}">${t}</button>`).join('')}</div>
-      ${l.length ? `<p>${listas ? `<b>${listas === 1 ? '1 receta lista' : `${listas} recetas listas`}</b> sin comprar nada fresco.` : 'Ninguna sale completa todavía. Estas son las más cercanas.'}</p>
+      ${l.length ? `<p>${listas ? `<b>${listas === 1 ? '1 receta lista' : `${listas} recetas listas`}</b> sin comprar nada.` : 'Ninguna sale completa todavía. Estas son las más cercanas.'}</p>
       <button class="btn" data-a="armar">Armar la semana con lo que tengo</button>
-      <div class="lista">${l.map(x => `<button class="item" data-a="ficha" data-v="${x.r.id}"><div><h3>${x.r.nombre}</h3><span class="suave chico">${M.minutos(x.r, E.prefs)} min · usa ${x.usa.map(k => ING[k].n.toLowerCase()).join(', ')}</span></div>
-        <span class="estado ${x.falta.length ? '' : 'si'}">${x.falta.length ? `Falta${x.falta.length > 1 ? 'n' : ''} ${x.falta.length}` : 'Lista'}</span></button>`).join('')}</div>` : `<p>${n ? 'A todas les faltan más de 3 productos. Marca algunos más en «Mis productos».' : 'Marca primero algunos productos en «Mis productos».'}</p>`}`;
+      <div class="lista">${l.map(x => `<button class="item" data-a="ficha" data-v="${x.r.id}"><span class="foto">${DIBUJOS.plato(x.r.id)}</span><div><h3>${x.r.nombre}</h3><span class="suave chico">${M.minutos(x.r, E.prefs)} min · usa ${nombres(x.usa)}</span>${aviso([...x.falta, ...x.basicos])}</div></button>`).join('')}</div>` : `<p>${n ? 'A todas les faltan más de 3 productos. Marca algunos más en «Mis productos».' : 'Marca primero algunos productos en «Mis productos».'}</p>`}`;
     return `<header class="cab"><h1>¿Qué tienes en casa?</h1><p class="suave">Marca tus productos y mira qué puedes cocinar.</p></header><div class="cuerpo">${seg}${panel === 'productos' ? productos() : recetas()}</div>`;
   },
   compras() {
@@ -167,14 +170,14 @@ const VISTAS = {
     for (const i of comprar) { const t = i.compra?.tienda || 'Sin precio', g = grupos[t] || (grupos[t] = {}); (g[ING[i.k].s] || (g[ING[i.k].s] = [])).push(i); }
     const item = i => {
       const o = i.compra, hecho = s.comprado[i.k];
-      return `<div class="item ${hecho ? 'hecho' : ''}"><input type="checkbox" class="check" id="c-${i.k}" data-a="comprado" data-k="${i.k}" ${hecho ? 'checked' : ''} aria-label="Comprado: ${ING[i.k].n}">
+      return `<div class="item ${hecho ? 'hecho' : ''}"><input type="checkbox" class="check" id="c-${i.k}" data-a="comprado" data-k="${i.k}" ${hecho ? 'checked' : ''} aria-label="Comprado: ${ING[i.k].n}">${DIBUJOS.ingrediente(i.k)}
         <button class="txt" data-a="producto" data-k="${i.k}"><h3>${ING[i.k].n}</h3><span class="suave chico">${o ? `${o.n} × ${esc(o.nombre)}${o.est ? ' · precio estimado' : ''}` : 'Toca para poner el precio'}</span></button><span class="precio">${o ? plata(o.total) : '—'}</span></div>`;
     };
     return `<header class="cab"><h1>Compras</h1></header><div class="cuerpo">${selector()}${prohibidas(s)}${resumen(s, l)}${comprar.length ? '' : '<p class="nota"><b>No tienes que comprar nada.</b> Todo sale de lo que hay en casa.</p>'}
       <p class="suave chico">Toca un producto para corregir su precio o decir que ya lo tienes.</p>
       ${['D1', 'Éxito', 'Sin precio'].filter(t => grupos[t]).map(t => `<section><h2>${t} <span class="suave chico">${plata(Object.values(grupos[t]).flat().reduce((a, i) => a + (i.compra?.total || 0), 0))}</span></h2>
         ${SECCIONES.filter(g => grupos[t][g]).map(g => `<p class="momento" style="margin-top:14px">${g}</p><div class="lista">${grupos[t][g].map(item).join('')}</div>`).join('')}</section>`).join('')}
-      ${ya.length ? `<section><h2>Ya lo tengo</h2><div class="lista">${ya.map(i => `<div class="item"><div><h3>${ING[i.k].n}</h3>${i.k === 'sal' ? '' : `<span class="suave chico">Necesitas ${cantidad(i.k, i.necesita)}</span>`}</div><button class="btn linea" data-a="falta" data-k="${i.k}">Comprar</button></div>`).join('')}</div></section>` : ''}
+      ${ya.length ? `<section><h2>Ya lo tengo</h2><div class="lista">${ya.map(i => `<div class="item">${DIBUJOS.ingrediente(i.k)}<div><h3>${ING[i.k].n}</h3>${i.k === 'sal' ? '' : `<span class="suave chico">Necesitas ${cantidad(i.k, i.necesita)}</span>`}</div><button class="btn linea" data-a="falta" data-k="${i.k}">Comprar</button></div>`).join('')}</div></section>` : ''}
       <div class="fila"><button class="btn linea" data-a="copiar">Copiar la lista</button></div>
       <p class="suave chico">Precios de D1 leídos el ${corta(fecha(datos.d1.fecha))}; los de Éxito salen de tus pedidos del ${corta(fecha(FECHA_EXITO))}, salvo los marcados como estimados. En tienda pueden variar.</p></div>`;
   },
@@ -196,7 +199,7 @@ const VISTAS = {
 };
 function conteo(k, s) {
   const h = hayPara(k), desde = k === hoy().semana ? hoy().dia : 0, l = M.casillas(s.plan).filter(x => x.d >= desde), si = l.filter(x => !faltan(x.r, h).length).length;
-  return `<p class="nota"><b>${si} de ${l.length} comidas</b> salen con lo que tienes.${si < l.length ? ' En las demás te digo qué falta.' : ''}</p>`;
+  return `<p class="nota"><b>${si} de ${l.length} comidas</b> salen con lo que tienes.${si < l.length ? ' En las demás te digo qué hay que comprar.' : ''}</p>`;
 }
 const selector = () => `<div class="seg">${[['esta', 'Esta semana'], ['proxima', 'Próxima']].map(([v, t]) => `<button data-a="cual" data-v="${v}" aria-pressed="${cual === v}">${t}</button>`).join('')}</div>`;
 const sinPlan = () => `<section class="campo"><h2>Aún no has planeado esta semana</h2><p class="suave">Va del domingo ${corta(fecha(proxima()))} al sábado ${corta(fecha(proxima(), 6))}.</p><button class="btn" data-a="planear-proxima">Planear la próxima semana</button></section>`;
@@ -221,15 +224,16 @@ function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('
 function abrir(html) { const h = $('#hoja'); h.innerHTML = `<div class="hoja"><div class="cierra"><button data-a="cerrar">Cerrar</button></div>${html}</div>`; if (!h.open) h.showModal(); h.scrollTop = 0; }
 
 // ---------- Hojas ----------
-const cuerpoReceta = (r, total, falta = []) => `<section class="campo"><h2>Ingredientes</h2><ul class="ing">${Object.keys(r.ing).sort((a, b) => (ING[a].s === 'Despensa') - (ING[b].s === 'Despensa')).map(i => `<li><span>${ING[i].n}${falta.includes(i) ? ' <span class="momento falta">falta</span>' : ''}</span><b>${cantidad(i, r.ing[i] * total)}</b></li>`).join('')}</ul></section>
+const cuerpoReceta = (r, total, falta = []) => `<section class="campo"><h2>Ingredientes</h2><ul class="ing">${Object.keys(r.ing).sort((a, b) => (ING[a].s === 'Despensa') - (ING[b].s === 'Despensa')).map(i => `<li>${DIBUJOS.ingrediente(i)}<span>${ING[i].n}${falta.includes(i) ? '<span class="comprar">Hay que comprar</span>' : ''}</span><b>${cantidad(i, r.ing[i] * total)}</b></li>`).join('')}</ul></section>
     <section class="campo"><h2>Preparación</h2><ol class="pasos">${r.pasos.map(p => `<li><span>${p}</span></li>`).join('')}</ol></section>`;
 function verReceta(k, d, c) {
   const s = semana(k), id = s.plan[c][d], r = M.POR_ID[id], n = E.prefs.personas;
   const junto = (c === 'cen' && d < 5 && s.plan.alm[d + 1] === id) || (c === 'alm' && M.laboral(d) && s.plan.cen[d - 1] === id);
-  const total = junto ? n * 2 : n, legumbre = r.ing.frijol || r.ing.garbanzo;
-  abrir(`<div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(total)}${legumbre ? ' · remojo desde la noche anterior' : ''}</p></div>
+  const total = junto ? n * 2 : n, legumbre = r.ing.frijol || r.ing.garbanzo, h = hayPara(k);
+  const falta = yaPaso(k, d) ? [] : Object.keys(r.ing).filter(i => !h[M.clave(i)]);
+  abrir(`<div class="grande">${DIBUJOS.plato(id)}</div><div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(total)}${legumbre ? ' · remojo desde la noche anterior' : ''}</p>${yaPaso(k, d) ? '' : `<p>${aviso(faltan(r, h), 99)}</p>`}</div>
     ${junto ? `<p class="nota"><b>Sirve ${n} para la cena y guarda ${n} para llevar.</b> Refrigera antes de 2 horas y al día siguiente calienta hasta que humee.</p>` : ''}
-    ${cuerpoReceta(r, total)}
+    ${cuerpoReceta(r, total, falta)}
     <button class="btn linea" data-a="cambiar" data-k="${k}" data-d="${d}" data-c="${c}">Cambiar este plato</button>`);
 }
 function verCambio(k, d, c, junto) {
@@ -240,12 +244,12 @@ function verCambio(k, d, c, junto) {
   const alt = M.alternativas(s.plan, c, d, E.prefs, datos, tengo(s), junto);
   abrir(`<div class="campo"><h2>Cambiar ${COMIDAS[c].toLowerCase()} del ${DIAS[d].toLowerCase()}</h2><p class="suave">Ahora: ${M.POR_ID[id].nombre}</p></div>
     ${pareja ? `<div class="seg"><button data-a="junto" data-v="1" aria-pressed="${junto}">Cena y almuerzo</button><button data-a="junto" data-v="" aria-pressed="${!junto}">Solo ${COMIDAS[c].toLowerCase()}</button></div>` : ''}
-    <div class="lista">${alt.map(({ r, usada, dif }) => `<button class="item" data-a="elegir" data-v="${r.id}"><div><h3>${r.nombre}</h3><span class="suave chico">${M.minutos(r, E.prefs)} min${usada ? ' · ya está en la semana' : ''}</span></div><span class="precio">${dif ? (dif > 0 ? '+' : '−') + plata(Math.abs(dif)) : 'igual'}</span></button>`).join('') || '<p>No hay otra receta que sirva aquí con tus ajustes.</p>'}</div>`);
+    <div class="lista">${alt.map(({ r, usada, dif }) => `<button class="item" data-a="elegir" data-v="${r.id}"><span class="foto">${DIBUJOS.plato(r.id)}</span><div><h3>${r.nombre}</h3><span class="suave chico">${M.minutos(r, E.prefs)} min${usada ? ' · ya está en la semana' : ''}</span>${aviso(faltan(r, hayPara(k)))}</div><span class="precio">${dif ? (dif > 0 ? '+' : '−') + plata(Math.abs(dif)) : 'igual'}</span></button>`).join('') || '<p>No hay otra receta que sirva aquí con tus ajustes.</p>'}</div>`);
 }
 function verProducto(k) {
   const s = semana(), i = lista(s).items.find(x => x.k === k), o = i.compra, c = ING[k], partes = Object.keys(i.partes);
   hoja = { k };
-  abrir(`<div class="campo"><h1>${c.n}</h1><p>Necesitas ${partes.length > 1 || partes[0] !== k ? partes.map(x => `${cantidad(x, i.partes[x])} de ${ING[x].n.toLowerCase()}`).join(' y ') : k === 'sal' ? 'solo un poco' : cantidad(k, i.necesita)}.</p>
+  abrir(`<div class="campo"><div class="fila">${DIBUJOS.ingrediente(k)}<h1>${c.n}</h1></div><p>Necesitas ${partes.length > 1 || partes[0] !== k ? partes.map(x => `${cantidad(x, i.partes[x])} de ${ING[x].n.toLowerCase()}`).join(' y ') : k === 'sal' ? 'solo un poco' : cantidad(k, i.necesita)}.</p>
     ${o ? `<p>${o.tienda}: ${esc(o.nombre)}, ${plata(o.precio)}.${o.url ? ` <a href="${esc(o.url)}" target="_blank" rel="noopener">Ver en D1</a>` : ''}</p>` : ''}
     ${c.etiqueta ? '<p class="nota">Revisa la etiqueta: algunas marcas agregan caldo o condimentos con cebolla.</p>' : ''}</div>
     ${i.tengo ? '' : `<button class="btn" data-a="tengo" data-k="${k}">Ya lo tengo</button>`}
@@ -269,8 +273,7 @@ function verFicha(id) {
     }
   }
   hoja = { id };
-  abrir(`<div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(n)}</p></div>
-    ${no.length ? `<p class="nota">Te falta: <b>${no.map(k => ING[k].n.toLowerCase()).join(', ')}</b>.</p>` : '<p class="nota"><b>Tienes todo.</b> Revisa que las cantidades te alcancen.</p>'}
+  abrir(`<div class="grande">${DIBUJOS.plato(id)}</div><div class="campo"><h1>${r.nombre}</h1><p class="suave">${M.minutos(r, E.prefs)} min · ${porcionesTxt(n)}</p><p>${aviso(faltan(r, h), 99)}</p></div>
     ${sitios.length ? `<div class="campo"><label for="sitio"><h2>Ponerla en el plan</h2></label><select id="sitio">${sitios.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><button class="btn" data-a="poner">Poner en el plan</button></div>` : ''}
     ${cuerpoReceta(r, n, no)}`);
 }
@@ -374,6 +377,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 
 (async () => {
   const g = leer();
+  document.body.insertAdjacentHTML('beforeend', DIBUJOS.hoja());
   E = { despensa: {}, propios: {}, semanas: {}, ...g, prefs: { ...M.PREFS, ...g.prefs } };
   try {
     const r = await fetch('data/d1.json');
