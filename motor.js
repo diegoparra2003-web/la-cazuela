@@ -18,7 +18,7 @@ const Motor = (() => {
   function permitida(r, p) {
     return r.equipo.every(e => p.equipo.includes(e)) && Object.keys(r.ing).every(k => {
       const c = ING[clave(k)];
-      return !p.evitar.includes(clave(k)) && !(c.al && p.alergias.includes(c.al));
+      return !p.evitar.includes(clave(k)) && ![].concat(c.al || []).some(a => p.alergias.includes(a));
     });
   }
 

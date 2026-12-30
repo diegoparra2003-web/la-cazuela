@@ -11,6 +11,7 @@ const INGREDIENTES = {
   platano: { n: 'Plátano', u: G, s: 'Verduras y frutas', pieza: 300, d1: [['platano-harton-x-1000g-12000110', 1000]], ex: [['Plátano verde, unidad', 2097, 300]] },
   verde: { n: 'Plátano verde', u: G, compra: 'platano', pieza: 300 },
   maduro: { n: 'Plátano maduro', u: G, compra: 'platano', pieza: 300 },
+  batata: { n: 'Batata', u: G, s: 'Verduras y frutas', pieza: 400, ex: [['Batata (camote), unidad', 3715, 400]] },
   yuca: { n: 'Yuca', u: G, s: 'Verduras y frutas', ex: [['Yuca 1 kg', 3800, 1000]], est: 1 },
   ahuyama: { n: 'Ahuyama', u: G, s: 'Verduras y frutas', d1: [['ahuyama-variedad-unidad-12006188', 1200]] },
   habichuela: { n: 'Habichuela', u: G, s: 'Verduras y frutas', ex: [['Habichuela 500 g', 3500, 500]], est: 1 },
@@ -23,6 +24,9 @@ const INGREDIENTES = {
   limon: { n: 'Limón', u: G, s: 'Verduras y frutas', pieza: 60, d1: [['limon-tahiti-x-1000g-12005541', 1000]] },
   aguacate: { n: 'Aguacate', u: UD, s: 'Verduras y frutas', d1: [['aguacate-hass-unidad-12006122', 1], ['aguacate-12002754', 2]] },
   banano: { n: 'Banano', u: UD, s: 'Verduras y frutas', d1: [['banano-12005468', 1]], ex: [['Banano, unidad', 835, 1]] },
+  mango: { n: 'Mango', u: UD, s: 'Verduras y frutas', d1: [['mango-12006220', 1]], ex: [['Mango, unidad', 5600, 1]] },
+  lulo: { n: 'Lulo', u: UD, s: 'Verduras y frutas', ex: [['Lulo fresco, unidad', 1549, 1]] },
+  maracuya: { n: 'Maracuyá', u: UD, s: 'Verduras y frutas', ex: [['Maracuyá, unidad', 2524, 1]], est: 1 },
   // Carnes, pollo y pescado
   pechuga: { n: 'Pechuga de pollo', u: G, s: 'Carnes, pollo y pescado', etiqueta: 1, d1: [['trozos-pechuga-pollo-brasset-500g-12001277', 500], ['filetes-pechuga-brasset-600g-12002595', 600]] },
   perniles: { n: 'Muslos de pollo', u: G, s: 'Carnes, pollo y pescado', etiqueta: 1, d1: [['maxi-muslos-de-pollo-brasset-800g-12001273', 800]] },
@@ -30,6 +34,7 @@ const INGREDIENTES = {
   res: { n: 'Carne de res', u: G, s: 'Carnes, pollo y pescado', d1: [['sudado-res-red-cut-500g-12006276', 500], ['carne-res-para-asar-red-cut-500g-12006599', 500]] },
   cerdo: { n: 'Carne de cerdo', u: G, s: 'Carnes, pollo y pescado', d1: [['pulpa-de-cerdo-redcut-fazenda-500g-12007473', 500], ['lomo-cerdo-red-cut--fazenda-500g-12001637', 500]] },
   pescado: { n: 'Filete de pescado', u: G, s: 'Carnes, pollo y pescado', al: 'pescado', d1: [['filete-basa-400g-12007079', 400], ['filetes-tilapia-captain-bay-400g-12001958', 400]] },
+  jamon: { n: 'Jamón', u: G, s: 'Carnes, pollo y pescado', al: ['soya', 'gluten', 'lacteos'], etiqueta: 1, d1: [['jamon-cerdo-viande-400g-12000077', 400], ['jamon-pollo-premium-brakel-250g-12000360', 250]], ex: [['Jamón Rica Ideal 400 g', 10900, 400]] },
   atun: { n: 'Atún en agua', u: 'latas', s: 'Carnes, pollo y pescado', al: 'pescado', etiqueta: 1, d1: [['atun-en-agua-carlo-forte-170g-12004370', 1], ['duopack-atun-agua-carlo-forte-12005690', 1]], ex: [['Atún en agua Frescampo 110,5 g', 4440, 0.65]] },
   // Huevos y lácteos
   huevo: { n: 'Huevos', u: UD, s: 'Huevos y lácteos', al: 'huevo', d1: [['huevo-tipo-aa-sol-naciente-12-und-12000291', 12], ['huevo-tipo-a-sol-naciente-30-und-12000344', 30], ['huevo-tipo-b-30-und-12002639', 30], ['huevo-tipo-aa-30-und-12003315', 30]], ex: [['Huevo rojo x 30', 15490, 30]] },
@@ -42,6 +47,7 @@ const INGREDIENTES = {
   lenteja: { n: 'Lentejas', u: G, s: 'Granos, arepas y pan', d1: [['lenteja-el-estio-500g-12000042', 500]] },
   frijol: { n: 'Fríjol', u: G, s: 'Granos, arepas y pan', d1: [['frijol-rojo-el-estio-500-g-12004975', 500], ['frijol-calima-el-estio-500g-12000308', 500]] },
   garbanzo: { n: 'Garbanzo', u: G, s: 'Granos, arepas y pan', d1: [['garbanzo-el-estio-500g-12000044', 500]] },
+  arveja: { n: 'Arveja', u: G, s: 'Granos, arepas y pan', d1: [['arveja-verde-congelada-cooltivo-500g-12006459', 500], ['arveja-con-zanahoria-cooltivo-300-g-12000529', 180]], ex: [['Arveja con zanahoria Zenú, 2 latas', 8950, 360]] },
   maiz: { n: 'Maíz tierno', u: G, s: 'Granos, arepas y pan', d1: [['maiz-tierno-cooltivo-340g-12000191', 220], ['maiz-dulce-congelado-cooltivo-500g-12006460', 500]], ex: [['Maíz tierno San Jorge, 2 latas', 10150, 250]] },
   pasta: { n: 'Espagueti', u: G, s: 'Granos, arepas y pan', al: 'gluten', d1: [['spaghetti-caprissima-250g-12000066', 250], ['spaghetti-deliziare-500g-12000286', 500]] },
   avena: { n: 'Avena en hojuelas', u: G, s: 'Granos, arepas y pan', al: 'gluten', d1: [['avena-en-hojuelas-fit-graan-400-g-12007754', 400], ['avena-hojuelas-quaker-400g-12007684', 400]] },

@@ -16,7 +16,7 @@ t('ningún ingrediente ni producto lleva cebolla', () => {
   for (const r of M.RECS) for (const p of [r.nombre, ...r.pasos]) a.ok(!/ceboll/i.test(p.replace(/sin cebolla/gi, '')), `${r.id}: ${p}`);
 });
 t('recetas completas y sin repetir', () => {
-  a.ok(M.RECS.length >= 60 && M.RECS.length <= 80);
+  a.ok(M.RECS.length >= 60 && M.RECS.length <= 100);
   a.equal(new Set(M.RECS.map(r => r.id)).size, M.RECS.length);
   for (const r of M.RECS) {
     a.ok(r.min > 0 && r.pasos.length > 1 && !r.equipo.includes('horno'), r.id);
@@ -45,7 +45,7 @@ t('alergias y alimentos evitados se respetan siempre', () => {
     if (plan) revisar(plan, p); else a.ok(x.evitar, 'debería haber plan');
     for (const { r } of plan ? M.casillas(plan) : []) for (const k in r.ing) {
       a.ok(!p.evitar.includes(M.clave(k)));
-      a.ok(!p.alergias.includes(M.ING[k].al));
+      a.ok(![].concat(M.ING[k].al || []).some(x => p.alergias.includes(x)));
     }
   }
 });
