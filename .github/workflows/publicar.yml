@@ -25,7 +25,7 @@ jobs:
         continue-on-error: true # si D1 falla, la app sigue con los precios anteriores
         run: python3 scripts/actualizar_precios.py
       - name: Pruebas
-        run: node --test tests/pruebas.js
+        run: node --test tests/pruebas.js && python3 tests/prueba_precios.py
       - name: Guardar precios nuevos
         if: github.event_name != 'push'
         run: |

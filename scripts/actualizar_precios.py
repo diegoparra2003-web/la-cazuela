@@ -14,6 +14,8 @@ SALIDA = pathlib.Path(__file__).resolve().parent.parent / "data" / "d1.json"
 PAUSA = 1.5
 POR_PAGINA = 16
 MINIMO = 200
+REPASOS = 2
+DIAS_VIGENCIA = 60
 
 
 def bajar(url):
@@ -70,6 +72,25 @@ def leer_pagina(cat, pagina):
 
 
 def leer_categoria(cat):
+    """D1 reordena productos entre páginas y a veces entrega una vacía: si faltan, se repasa la categoría."""
+    encontrados, total = una_pasada(cat)
+    for _ in range(REPASOS if total and total <= 150 else 0):
+        if len(encontrados) >= total:
+            break
+        encontrados = {**encontrados, **una_pasada(cat)[0]}
+    print(f"{cat}: {len(encontrados)} de {total}", flush=True)
+    return encontrados
+
+
+def conservar(nuevos, anteriores, hoy):
+    """Lo que no apareció hoy mantiene su último precio hasta por DIAS_VIGENCIA días."""
+    limite = (datetime.date.fromisoformat(hoy) - datetime.timedelta(days=DIAS_VIGENCIA)).isoformat()
+    viejos = {k: v for k, v in anteriores["productos"].items() if k not in nuevos}
+    viejos = {k: {**v, "visto": v.get("visto", anteriores["fecha"])} for k, v in viejos.items()}
+    return {**{k: v for k, v in viejos.items() if v["visto"] >= limite}, **nuevos}
+
+
+def una_pasada(cat):
     encontrados, total, pagina, vacias = {}, None, 1, 0
     while pagina < 60 and vacias < 2:
         lista, t = leer_pagina(cat, pagina)
@@ -79,8 +100,7 @@ def leer_categoria(cat):
         if total and pagina * POR_PAGINA >= total:
             break
         pagina += 1
-    print(f"{cat}: {len(encontrados)} de {total}", flush=True)
-    return encontrados
+    return encontrados, total
 
 
 def main():
@@ -92,7 +112,10 @@ def main():
     todo = {k: v for parte in partes for k, v in parte.items()}
     if len(todo) < MINIMO:
         sys.exit(f"Solo {len(todo)} productos; se conservan los precios anteriores.")
-    SALIDA.write_text(json.dumps({"fecha": datetime.date.today().isoformat(), "productos": dict(sorted(todo.items()))},
+    hoy = datetime.date.today().isoformat()
+    if SALIDA.exists():
+        todo = conservar(todo, json.loads(SALIDA.read_text("utf-8")), hoy)
+    SALIDA.write_text(json.dumps({"fecha": hoy, "productos": dict(sorted(todo.items()))},
                                  ensure_ascii=False, indent=0), "utf-8")
     print("Total", len(todo))
 

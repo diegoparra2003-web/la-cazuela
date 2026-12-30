@@ -1249,6 +1249,18 @@
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
+"/chorizo-santarrosano-viande-225g-12000298/p": {
+"nombre": "Chorizo Santarrosano Viandé 225 Grs",
+"precio": 7400,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/chorizo-vela-salami-valdecava-80g-12002478/p": {
+"nombre": "Chorizo Vela + Salami Valdecava 80 Gr",
+"precio": 8400,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
 "/chuleta-de-cerdo-redcut-fazenda-600-gr-12008039/p": {
 "nombre": "Chuleta de Cerdo Red Cut / Fazenda 600 Gr",
 "precio": 16150,
@@ -1308,6 +1320,12 @@
 "precio": 900,
 "disponible": true,
 "categoria": "despensa"
+},
+"/coco-seco-500g-12003055/p": {
+"nombre": "Coco Seco Unidad",
+"precio": 3700,
+"disponible": true,
+"categoria": "frutas-y-verduras"
 },
 "/cocoa-casa-real-230g-12000479/p": {
 "nombre": "Cocoa Casa Real 230 Grs",
@@ -1380,6 +1398,12 @@
 "precio": 5490,
 "disponible": true,
 "categoria": "panaderia-y-reposteria"
+},
+"/costel-de-frutas-cooltivo-820g-12007783/p": {
+"nombre": "Coctel De Frutas Cooltivo 820 G",
+"precio": 12950,
+"disponible": true,
+"categoria": "frutas-y-verduras"
 },
 "/costilla-carnuda-res-red-cut-500g-12006572/p": {
 "nombre": "Costilla Carnuda de Res Red Cut 500 G",
@@ -2533,6 +2557,12 @@
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
+"/jamon-cerdo-viande-400g-12000077/p": {
+"nombre": "Jamón de Cerdo Viandé 400 Grs",
+"precio": 8850,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
 "/jamon-cerdo-viande-life-230g-12006364/p": {
 "nombre": "Jamon de Cerdo Viande Life 230 Gr",
 "precio": 9700,
@@ -2551,9 +2581,39 @@
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
+"/jamon-pavo-white-holland-225g-12005984/p": {
+"nombre": "Jamón de Pavo White Holland 225 G",
+"precio": 11500,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
 "/jamon-pechuga-pavo-white-holland-230g-12005530/p": {
 "nombre": "Jamon Pechuga Pavo White Holland X 230 G",
 "precio": 12300,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/jamon-pietran-estandar-230g-12006001/p": {
+"nombre": "Jamón Pietrán Estandar 230 G",
+"precio": 14950,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/jamon-pollo-premium-brakel-250g-12000360/p": {
+"nombre": "Jamón de Pollo Premium Brakel 250 Grs",
+"precio": 7500,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/jamon-sandwich-viande-300g-12000388/p": {
+"nombre": "Jamón Sandwich Viandé 300 Grs",
+"precio": 9490,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/jamon-serrano-valdecava-80g-12000480/p": {
+"nombre": "Jamon Serrano Valdecava 80 Grs",
+"precio": 8700,
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
@@ -3343,6 +3403,12 @@
 "disponible": true,
 "categoria": "despensa"
 },
+"/name-unidad-12008984/p": {
+"nombre": "Ñame Unidad",
+"precio": 12600,
+"disponible": true,
+"categoria": "frutas-y-verduras"
+},
 "/naranja-x-2000g-12000182/p": {
 "nombre": "Naranja X 2000 Gr",
 "precio": 7990,
@@ -3631,9 +3697,21 @@
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
+"/papa-mini-x-1000g-12006749/p": {
+"nombre": "Papa Mini X 1000 G",
+"precio": 3990,
+"disponible": true,
+"categoria": "frutas-y-verduras"
+},
 "/papa-pareja-2500g-12009027/p": {
 "nombre": "Papa Pareja 2500 G",
 "precio": 12100,
+"disponible": true,
+"categoria": "frutas-y-verduras"
+},
+"/papa-pastusa-x-2500g-12006190/p": {
+"nombre": "Papa Pastusa X 2500 G",
+"precio": 13950,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3846,6 +3924,12 @@
 "precio": 1750,
 "disponible": true,
 "categoria": "frutas-y-verduras"
+},
+"/pepperoni-tajado-valdecava-60g-12005920/p": {
+"nombre": "Pepperoni Tajado Valdecava 60 Gr",
+"precio": 4990,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
 },
 "/pera-verde-importada-x-1000-g-12000567/p": {
 "nombre": "Pera Verde Importada X 1000 G",
@@ -4351,6 +4435,12 @@
 "disponible": true,
 "categoria": "despensa"
 },
+"/salchicha-camprestre-viande-400gr-12005613/p": {
+"nombre": "Salchicha Campestre Viandé 400 Gr",
+"precio": 8990,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
 "/salchicha-cazadora-cunit-500g-12005948/p": {
 "nombre": "Salchicha Cazadora Cunit X 500 G",
 "precio": 19000,
@@ -4375,9 +4465,39 @@
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
+"/salchicha-parrilla-viande-230g-12006381/p": {
+"nombre": "Salchicha Parrilla Viande 230 G",
+"precio": 9300,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/salchicha-perro-caliente-zenu-240g-12005949/p": {
+"nombre": "Salchicha Perro Caliente Zenu X 240 G",
+"precio": 9990,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
 "/salchicha-perro-viande-240g-12006267/p": {
 "nombre": "Salchicha Perro Viandé 240 G",
 "precio": 7100,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/salchicha-ranchera-zenu-230g-7-und-12005929/p": {
+"nombre": "Salchicha Ranchera X 230 G X 7 Ud",
+"precio": 13450,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/salchicha-super-perro-viande-12006261/p": {
+"nombre": "Salchicha Súper Perro Viandé",
+"precio": 9990,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/salchicha-tradicional-viande-400g-12005816/p": {
+"nombre": "Salchicha Tradicional Viande 400 G",
+"precio": 6500,
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
@@ -4800,6 +4920,12 @@
 "precio": 5990,
 "disponible": true,
 "categoria": "despensa"
+},
+"/tocineta-ahumada-viande-150g-12000078/p": {
+"nombre": "Tocineta Ahumada Viandé 150 Grs",
+"precio": 6900,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
 },
 "/tocineta-mega-piggins-50g-12003745/p": {
 "nombre": "Tocineta Mega Piggins 50 Gr",
