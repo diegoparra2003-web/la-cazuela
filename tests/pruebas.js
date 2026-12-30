@@ -1,0 +1,75 @@
+const t = require('node:test'), a = require('node:assert'), fs = require('fs'), path = require('path');
+const M = require('../motor.js'), d1 = require('../data/d1.json');
+const raiz = path.join(__dirname, '..'), P = (x = {}) => ({ ...M.PREFS, ...x });
+const larga = Object.fromEntries(Object.keys(M.ING).filter(k => M.ING[k].larga).map(k => [k, 1]));
+const revisar = (plan, p) => {
+  for (const { d, c, r } of M.casillas(plan)) {
+    a.ok(M.permitida(r, p), r.id);
+    a.ok(M.cabe(r, c, d, p), `${r.id} no cabe en ${c} ${d}`);
+  }
+  for (let d = 0; d < 5; d++) a.equal(plan.cen[d], plan.alm[d + 1], 'la cena se lleva al día siguiente');
+};
+
+t('ningún ingrediente ni producto lleva cebolla', () => {
+  const malo = /ceboll|puerro|chalota|marinad|adobad|sazon|tricompleto|caldo de|embutid|salchich|chorizo/i;
+  for (const k in M.ING) a.ok(!malo.test(k + M.ING[k].n + JSON.stringify(M.ING[k].d1 || '') + JSON.stringify(M.ING[k].ex || '')), k);
+  for (const r of M.RECS) for (const p of [r.nombre, ...r.pasos]) a.ok(!/ceboll/i.test(p.replace(/sin cebolla/gi, '')), `${r.id}: ${p}`);
+});
+t('recetas completas y sin repetir', () => {
+  a.ok(M.RECS.length >= 60 && M.RECS.length <= 80);
+  a.equal(new Set(M.RECS.map(r => r.id)).size, M.RECS.length);
+  for (const r of M.RECS) {
+    a.ok(r.min > 0 && r.pasos.length > 1 && !r.equipo.includes('horno'), r.id);
+    for (const k in r.ing) a.ok(M.ING[k] && r.ing[k] > 0, `${r.id}: ${k}`);
+    if (r.tipo === 'd') a.ok(r.min <= 15, r.id);
+  }
+});
+t('todos los ingredientes tienen precio', () => {
+  for (const k in M.ING) if (!M.ING[k].compra) a.ok(M.opciones(k, { d1 }, P()).length, k);
+});
+t('40 semanas cumplen horarios, repetición y presupuesto', () => {
+  let previas = [];
+  const p = P(), datos = { d1 };
+  for (let i = 0; i < 40; i++) {
+    const tengo = i ? larga : {}, plan = M.generar(p, datos, { previas, tengo });
+    revisar(plan, p);
+    const platos = [plan.alm[0], plan.alm[6], ...plan.cen];
+    a.equal(new Set(platos).size, 9, 'platos distintos');
+    a.ok(M.compras(plan, p, datos, tengo).total <= p.presupuesto, 'presupuesto');
+    previas = [...plan.des, ...plan.alm, ...plan.cen];
+  }
+});
+t('alergias y alimentos evitados se respetan siempre', () => {
+  for (const x of [{ alergias: ['huevo'] }, { alergias: ['lacteos'] }, { alergias: ['gluten', 'pescado', 'soya'] }, { evitar: ['tomate'] }, { evitar: ['platano'] }]) {
+    const p = P(x), plan = M.generar(p, { d1 });
+    if (plan) revisar(plan, p); else a.ok(x.evitar, 'debería haber plan');
+    for (const { r } of plan ? M.casillas(plan) : []) for (const k in r.ing) {
+      a.ok(!p.evitar.includes(M.clave(k)));
+      a.ok(!p.alergias.includes(M.ING[k].al));
+    }
+  }
+});
+t('rehacer a mitad de semana conserva lo anterior', () => {
+  const p = P(), uno = M.generar(p, { d1 }), dos = M.generar(p, { d1 }, { desde: 3, base: uno });
+  for (const c of ['des', 'alm', 'cen']) a.deepEqual(dos[c].slice(0, 3), uno[c].slice(0, 3));
+  a.equal(dos.alm[3], uno.alm[3]);
+});
+t('cambiar un plato: junto o solo uno', () => {
+  const plan = M.generar(P(), { d1 });
+  a.equal(M.cambiar(plan, 'cen', 1, 'arroz-atun', true).alm[2], 'arroz-atun');
+  const solo = M.cambiar(plan, 'cen', 1, 'arroz-atun', false);
+  a.equal(solo.alm[2], plan.alm[2]);
+  if (plan.cen[1] !== 'arroz-atun') a.equal(M.cocinar(solo, 1).length, 2);
+});
+t('las compras alcanzan para lo que pide el plan', () => {
+  const p = P({ personas: 3 }), datos = { d1 }, l = M.compras(M.generar(p, datos), p, datos);
+  for (const i of l.items) a.ok(i.compra.n * i.compra.q >= i.necesita - 0.031 * i.compra.q, i.k);
+});
+t('un precio corregido manda sobre el automático', () => {
+  const o = M.elegir('huevo', 10, { d1, propios: { huevo: { tienda: 'Éxito', precio: 9000, q: 15 } } }, P());
+  a.equal(o.total, 9000); a.equal(o.tienda, 'Éxito');
+});
+t('la copia sin conexión incluye archivos que existen', () => {
+  const sw = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').match(/ARCHIVOS = \[(.*?)\]/s)[1];
+  for (const [, f] of sw.matchAll(/'([^']+)'/g)) a.ok(fs.existsSync(path.join(raiz, f)), f);
+});
