@@ -40,7 +40,7 @@ t('40 semanas cumplen horarios, repetición y presupuesto', () => {
   }
 });
 t('alergias y alimentos evitados se respetan siempre', () => {
-  for (const x of [{ alergias: ['huevo'] }, { alergias: ['lacteos'] }, { alergias: ['gluten', 'pescado', 'soya'] }, { evitar: ['tomate'] }, { evitar: ['platano'] }]) {
+  for (const x of [{ alergias: ['huevo'] }, { alergias: ['lacteos'] }, { alergias: ['gluten', 'pescado', 'soya'] }, { evitar: ['tomate'] }, { evitar: ['verde', 'maduro'] }]) {
     const p = P(x), plan = M.generar(p, { d1 });
     if (plan) revisar(plan, p); else a.ok(x.evitar, 'debería haber plan');
     for (const { r } of plan ? M.casillas(plan) : []) for (const k in r.ing) {
@@ -103,7 +103,7 @@ t('la semana sale de lo que hay y compra lo mínimo', () => {
     }
     return Math.max(...r);
   };
-  const nevera = 'huevo arepa tomate pimenton pechuga arroz ajo papa zanahoria lenteja molida pasta queso leche avena banano platano limon'.split(' ');
+  const nevera = 'huevo arepa tomate pimenton pechuga arroz ajo papa zanahoria lenteja molida pasta queso leche avena banano verde maduro limon'.split(' ');
   a.ok(medir(nevera) <= 3, 'nevera surtida: casi nada por comprar');
   a.ok(medir(['huevo', 'arroz', 'tomate', 'ajo', 'pechuga', 'papa']) <= 9, 'nevera pequeña');
 });
@@ -115,4 +115,10 @@ t('cada receta y cada ingrediente tiene dibujo', () => {
     for (const x of D.PLATOS[r.id].k) for (const n of x.split('+')) a.ok(D.COMIDA[n], `${r.id}: ${n}`);
     a.ok(!/undefined|NaN/.test(D.plato(r.id)), r.id);
   }
+});
+t('plátano verde y maduro son productos distintos', () => {
+  const con = k => M.conLoQueHay({ [k]: 1 }, P()).filter(x => x.usa.includes(k)).map(x => x.r.id);
+  a.ok(con('maduro').includes('platano-queso') && !con('verde').includes('platano-queso'));
+  a.ok(con('verde').includes('patacon-pollo') && !con('maduro').includes('patacon-pollo'));
+  a.ok(!M.ING.platano);
 });

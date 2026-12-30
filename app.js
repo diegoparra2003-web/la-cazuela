@@ -375,10 +375,18 @@ function alDia() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && datos) alDia(); });
 
+// Antes «Plátano» era un solo producto; lo guardado así pasa a verde y maduro.
+function separarPlatano() {
+  const grupos = [E.despensa, E.propios, ...Object.values(E.semanas).flatMap(s => [s.tengo, s.comprado, s.gastado])];
+  for (const o of grupos) if (o?.platano) { o.verde = o.maduro = o.platano; delete o.platano; }
+  if (E.prefs.evitar.includes('platano')) E.prefs.evitar = [...E.prefs.evitar.filter(k => k !== 'platano'), 'verde', 'maduro'];
+}
+
 (async () => {
   const g = leer();
   document.body.insertAdjacentHTML('beforeend', DIBUJOS.hoja());
   E = { despensa: {}, propios: {}, semanas: {}, ...g, prefs: { ...M.PREFS, ...g.prefs } };
+  separarPlatano();
   try {
     const r = await fetch('data/d1.json');
     if (!r.ok) throw 0;
