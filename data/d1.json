@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-30",
+"fecha": "2027-01-02",
 "productos": {
 "/aborrajados-toastatas-500-g-12007938/p": {
 "nombre": "Aborrajados Toastatas 500 G",
@@ -129,7 +129,7 @@
 },
 "/aguacate-12002754/p": {
 "nombre": "Aguacate",
-"precio": 5990,
+"precio": 6400,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -191,7 +191,8 @@
 "nombre": "Alimento Lácteo Proteina Natri 150 Gr",
 "precio": 8990,
 "disponible": false,
-"categoria": "lacteos-y-huevos"
+"categoria": "lacteos-y-huevos",
+"visto": "2026-12-30"
 },
 "/alimento-lacteo-rodeo-esencialx350gr-12006672/p": {
 "nombre": "Alimento Lácteo Rodeo ESENCIALX350GR",
@@ -209,8 +210,7 @@
 "nombre": "Almendra Nuthos 150 Grs",
 "precio": 8900,
 "disponible": true,
-"categoria": "despensa",
-"visto": "2026-12-30"
+"categoria": "despensa"
 },
 "/almendras-con-chocolate-chalet-100g-12004297/p": {
 "nombre": "Almendras con Chocolate Chalet 100 G",
@@ -226,7 +226,7 @@
 },
 "/apio-unidad-600g-12007387/p": {
 "nombre": "Apio Unidad 600 G",
-"precio": 4150,
+"precio": 3600,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -466,7 +466,7 @@
 },
 "/avena-instantanea-fresa-vainilla-fiocco-250g-12000458/p": {
 "nombre": "Avena Inst Fresa Vainilla Fiocco 25O Gr",
-"precio": 2400,
+"precio": 2600,
 "disponible": true,
 "categoria": "despensa"
 },
@@ -478,7 +478,7 @@
 },
 "/azucar-blanca-1000g-12000249/p": {
 "nombre": "Azúcar Blanca 1000 Grs",
-"precio": 3390,
+"precio": 3350,
 "disponible": true,
 "categoria": "despensa"
 },
@@ -946,19 +946,19 @@
 },
 "/cebolla-cabezona-x-1000g-12005767/p": {
 "nombre": "Cebolla Cabezona X 1000 G",
-"precio": 4500,
+"precio": 3700,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/cebolla-larga-500g-12003363/p": {
 "nombre": "Cebolla Larga 500 Gr",
-"precio": 4200,
+"precio": 3200,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/cebolla-roja-x-1000g-12006186/p": {
 "nombre": "Cebolla Roja X 1000 G",
-"precio": 6500,
+"precio": 5990,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -1072,7 +1072,7 @@
 },
 "/chitos-caramelo-azom-boffys-50-g-12008119/p": {
 "nombre": "Chitos Caramelo Azom Boffys 50 G",
-"precio": 1250,
+"precio": 1300,
 "disponible": true,
 "categoria": "despensa"
 },
@@ -1324,7 +1324,7 @@
 },
 "/coco-seco-500g-12003055/p": {
 "nombre": "Coco Seco Unidad",
-"precio": 3700,
+"precio": 4250,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -1744,7 +1744,7 @@
 },
 "/espinaca-x-200g-12006666/p": {
 "nombre": "Espinaca X 200 G",
-"precio": 3900,
+"precio": 3800,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -1864,7 +1864,7 @@
 },
 "/fresa-250-g-12007997/p": {
 "nombre": "Fresa 250 G",
-"precio": 4450,
+"precio": 4700,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -1886,6 +1886,12 @@
 "disponible": true,
 "categoria": "despensa"
 },
+"/frijol-cabeza-negra-el-estio-500g-12002542/p": {
+"nombre": "Fríjol Cabeza Negra el Estío 500 G",
+"precio": 2690,
+"disponible": true,
+"categoria": "despensa"
+},
 "/frijol-calima-el-estio-500g-12000308/p": {
 "nombre": "Fríjol Calima el Estío 500 Grs",
 "precio": 3650,
@@ -1894,7 +1900,7 @@
 },
 "/frijol-caraota-el-estio-500g-12002448/p": {
 "nombre": "Fríjol Caraota el Estío 500 Gr",
-"precio": 2390,
+"precio": 2550,
 "disponible": true,
 "categoria": "despensa"
 },
@@ -2358,7 +2364,8 @@
 "nombre": "Guineo Verde x 1Und",
 "precio": 500,
 "disponible": true,
-"categoria": "frutas-y-verduras"
+"categoria": "frutas-y-verduras",
+"visto": "2026-12-30"
 },
 "/habas-saladas-nuthos-100-g-12006462/p": {
 "nombre": "Habas Saladas Nuthos 100 G",
@@ -2530,13 +2537,13 @@
 },
 "/huevo-tipo-a-sol-naciente-30-und-12000344/p": {
 "nombre": "Huevo Tipo A Sol Naciente 30 Und",
-"precio": 14490,
+"precio": 14990,
 "disponible": true,
 "categoria": "lacteos-y-huevos"
 },
 "/huevo-tipo-aa-30-und-12003315/p": {
 "nombre": "Huevo Tipo Aa 30 Und",
-"precio": 16490,
+"precio": 15950,
 "disponible": true,
 "categoria": "lacteos-y-huevos"
 },
@@ -2567,6 +2574,12 @@
 "/jamon-cerdo-viande-life-230g-12006364/p": {
 "nombre": "Jamon de Cerdo Viande Life 230 Gr",
 "precio": 9700,
+"disponible": true,
+"categoria": "carnes-frias-y-delikatessen"
+},
+"/jamon-cunit-400g-12005947/p": {
+"nombre": "Jamon Cunit X 400 G",
+"precio": 12800,
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
@@ -2644,7 +2657,7 @@
 },
 "/kiwi-estuche-x-400g-12006189/p": {
 "nombre": "Kiwi Estuche X 400 G",
-"precio": 8990,
+"precio": 7990,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -2766,7 +2779,8 @@
 "nombre": "Leche Entera Pasteurizada Latti 1000 Ml",
 "precio": 3100,
 "disponible": true,
-"categoria": "lacteos-y-huevos"
+"categoria": "lacteos-y-huevos",
+"visto": "2026-12-30"
 },
 "/leche-entera-tetrapak-latti-200ml-12003216/p": {
 "nombre": "Leche Entera Tetra Pak Latti 200 Ml",
@@ -2806,7 +2820,7 @@
 },
 "/lechuga-verde-crespa-x-180g-12005805/p": {
 "nombre": "Lechuga Verde Crespa X 180 G",
-"precio": 3200,
+"precio": 2700,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -2944,13 +2958,13 @@
 },
 "/mandarina-importada-x-600g-12006783/p": {
 "nombre": "Mandarina Importada X 600 G",
-"precio": 7900,
+"precio": 7990,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/mango-12006220/p": {
 "nombre": "Mango Variedad Unidad",
-"precio": 3450,
+"precio": 3800,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3004,7 +3018,7 @@
 },
 "/manzana-royal-gala-1000g-12000109/p": {
 "nombre": "Manzana Royal Gala 1000 Grs",
-"precio": 10500,
+"precio": 10600,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3052,7 +3066,7 @@
 },
 "/mazorca-unidad-1200898/p": {
 "nombre": "Mazorca Unidad",
-"precio": 2990,
+"precio": 3500,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3398,6 +3412,12 @@
 "disponible": true,
 "categoria": "despensa"
 },
+"/motas-de-guanabana-el-paraiso-300g-12001938/p": {
+"nombre": "Motas de Guanabana el Paraiso 300 G",
+"precio": 5050,
+"disponible": true,
+"categoria": "frutas-y-verduras"
+},
 "/nachos-crachos-200g-12000165/p": {
 "nombre": "Nachos Crachos 200 Grs",
 "precio": 3650,
@@ -3412,7 +3432,7 @@
 },
 "/naranja-x-2000g-12000182/p": {
 "nombre": "Naranja X 2000 Gr",
-"precio": 7990,
+"precio": 6990,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3576,7 +3596,8 @@
 "nombre": "Pan Multigranos Natri 0 Azucar 450 G",
 "precio": 4990,
 "disponible": true,
-"categoria": "panaderia-y-reposteria"
+"categoria": "panaderia-y-reposteria",
+"visto": "2026-12-30"
 },
 "/pan-perro-horneaditos-6-und-370g-12000061/p": {
 "nombre": "Pan Perro Horneaditos 6 Und 370 G",
@@ -3618,7 +3639,8 @@
 "nombre": "Pan Tajado Mantequilla Servipan 550 G",
 "precio": 5200,
 "disponible": true,
-"categoria": "panaderia-y-reposteria"
+"categoria": "panaderia-y-reposteria",
+"visto": "2026-12-30"
 },
 "/pan-tajado-multigranos-natri-450g-12005835/p": {
 "nombre": "Pan Tajado Multigranos 450 G",
@@ -3636,7 +3658,8 @@
 "nombre": "Panecito Aliñado Servipan 300 Gr",
 "precio": 4150,
 "disponible": true,
-"categoria": "panaderia-y-reposteria"
+"categoria": "panaderia-y-reposteria",
+"visto": "2026-12-30"
 },
 "/panela-fraccionada-el-refugio-1000g-12000121/p": {
 "nombre": "Panela Fraccionada 1000 Gr",
@@ -3688,31 +3711,31 @@
 },
 "/papa-capira-x-2500g-12006191/p": {
 "nombre": "Papa Capira X 2500 G",
-"precio": 12300,
+"precio": 14100,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/papa-criolla-1000g-12007453/p": {
 "nombre": "Papa Criolla 1000 G",
-"precio": 9600,
+"precio": 7900,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/papa-mini-x-1000g-12006749/p": {
 "nombre": "Papa Mini X 1000 G",
-"precio": 3990,
+"precio": 4990,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/papa-pareja-2500g-12009027/p": {
 "nombre": "Papa Pareja 2500 G",
-"precio": 12100,
+"precio": 12800,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/papa-pastusa-x-2500g-12006190/p": {
 "nombre": "Papa Pastusa X 2500 G",
-"precio": 13950,
+"precio": 12700,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3796,7 +3819,7 @@
 },
 "/papaya-12006187/p": {
 "nombre": "Papaya Unidad",
-"precio": 5200,
+"precio": 9200,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3864,8 +3887,7 @@
 "nombre": "Pasta de Tomate Zev 200 Grs",
 "precio": 2800,
 "disponible": true,
-"categoria": "despensa",
-"visto": "2026-12-30"
+"categoria": "despensa"
 },
 "/pasta-lasagna-deliziare-450g-12000645/p": {
 "nombre": "Pasta para Lasagna Deliziare X 450 Gr",
@@ -3923,7 +3945,7 @@
 },
 "/pepino-cohombro-12007747/p": {
 "nombre": "Pepino Cohombro Unidad",
-"precio": 1750,
+"precio": 2150,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -3977,7 +3999,7 @@
 },
 "/pimenton-unidad-12005183/p": {
 "nombre": "Pimentón Unidad",
-"precio": 1650,
+"precio": 1750,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -4007,7 +4029,7 @@
 },
 "/pinas-golden-12003720/p": {
 "nombre": "Piñas Golden Unidad",
-"precio": 7200,
+"precio": 7350,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -4145,7 +4167,7 @@
 },
 "/prosciutto-valdecava-60-g-12007776/p": {
 "nombre": "Prosciutto Valdecava 60 Gr",
-"precio": 9150,
+"precio": 8700,
 "disponible": true,
 "categoria": "carnes-frias-y-delikatessen"
 },
@@ -4182,6 +4204,13 @@
 "/quesito-cuadrado-latti-200g-12000053/p": {
 "nombre": "Quesito Cuadrado Latti 200 Grs",
 "precio": 4300,
+"disponible": true,
+"categoria": "lacteos-y-huevos",
+"visto": "2026-12-30"
+},
+"/quesito-fresco-latti-400g-12000054/p": {
+"nombre": "Quesito Fresco Latti 400 Grs",
+"precio": 8250,
 "disponible": true,
 "categoria": "lacteos-y-huevos"
 },
@@ -4399,7 +4428,8 @@
 "nombre": "Rollo Liberal Alhorno 50 G",
 "precio": 1550,
 "disponible": true,
-"categoria": "panaderia-y-reposteria"
+"categoria": "panaderia-y-reposteria",
+"visto": "2026-12-30"
 },
 "/roscon-resobado-josmar-5-und-150g-12002089/p": {
 "nombre": "Roscón Resobado Josmar 5 Und 150 G",
@@ -4751,7 +4781,7 @@
 },
 "/sandia-baby-unidad-12007298/p": {
 "nombre": "Sandia Baby Unidad",
-"precio": 6950,
+"precio": 5300,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -4949,19 +4979,19 @@
 },
 "/tomate-cherry-250g-12003716/p": {
 "nombre": "Tomate Cherry 250 Gr",
-"precio": 4200,
+"precio": 4600,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/tomate-chonto-x-1000g-12005556/p": {
 "nombre": "Tomate Chonto X 1000 G",
-"precio": 5500,
+"precio": 4700,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
 "/tomate-de-arbol-x-1000g-12005773/p": {
 "nombre": "Tomate de Arbol X 1000 G",
-"precio": 5500,
+"precio": 4500,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -5171,7 +5201,7 @@
 },
 "/uva-verde-sin-semilla-400g-12006732/p": {
 "nombre": "Uva Verde sin Semilla 400 G",
-"precio": 10400,
+"precio": 10350,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -5183,7 +5213,7 @@
 },
 "/uvas-importadas-red-globe-x-500grs-12001221/p": {
 "nombre": "Uvas Importadas Red Globe X 500 Grs",
-"precio": 10500,
+"precio": 9500,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 },
@@ -5351,7 +5381,7 @@
 },
 "/zanahoria-x-1000g-12002258/p": {
 "nombre": "Zanahoria X 1000 G",
-"precio": 3700,
+"precio": 2600,
 "disponible": true,
 "categoria": "frutas-y-verduras"
 }
